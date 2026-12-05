@@ -1,0 +1,27 @@
+# Quorum
+
+> Quorum is browser-native planning poker for agile teams: no accounts, no server. Open the app, create a room, share the URL, and estimate together. Browsers talk directly over WebRTC; BitTorrent trackers are used only for signaling to introduce peers.
+
+## Routes
+
+- [Home](https://quorum.univerlab.org/): create a new room, or join one with a room code.
+- [About](https://quorum.univerlab.org/about): what Quorum is, how it works, and FAQs.
+- Room (`/room/:id`): created from the UI via New room; share its URL with your team.
+
+## Usage
+
+1. Open the app → New room (or enter a room code → Join).
+2. Share the room URL with your team.
+3. Everyone picks a card from the Fibonacci deck; cards auto-reveal when all have voted.
+4. New round or new story to continue.
+
+## Caveats
+
+- Votes are visible in devtools before reveal (UI-only hiding).
+- State is lost if every participant closes the tab at once.
+- BitTorrent trackers may be blocked on restrictive corporate networks.
+
+## Optional
+
+- [GitHub](https://github.com/UniverLab/quorum): source code.
+- [UniverLab](https://univerlab.org): the lab behind Quorum.
