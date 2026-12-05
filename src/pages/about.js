@@ -4,7 +4,7 @@ const VERSION = '0.1.3';
 
 const FEATURES = [
   { title: 'Planning poker', desc: 'Fibonacci deck (0, 1, 2, 3, 5, 8, 13, 21, ☕). Cards auto-reveal when everyone has voted — no surprises.' },
-  { title: 'Peer-to-peer', desc: 'No cloud, no account, no relay. Browsers talk directly via WebRTC. A BitTorrent tracker handles the initial handshake; after that, data flows straight between peers.' },
+  { title: 'Peer-to-peer', desc: 'No accounts. Browsers talk directly via WebRTC. BitTorrent trackers are used only for signaling to introduce peers; after that, data flows straight between peers.' },
   { title: 'Resilient sessions', desc: 'Drop off and the round stays alive. Reconnect and the state syncs back from any peer still in the room.' },
   { title: 'Story lists', desc: 'Paste a backlog (one per line, or CSV) and step through the stories in order. Voting works without a title too.' },
   { title: 'Zombie detection', desc: 'Peers that go quiet are marked offline, so a round never stalls waiting on a ghost.' },
@@ -12,10 +12,10 @@ const FEATURES = [
 
 const FAQ = [
   ['Is Quorum free?', 'Completely free. No accounts, no user limits, no premium tier. Open the URL and start estimating.'],
-  ['How does planning poker work without a server?', 'Quorum uses peer-to-peer WebRTC connections. Your browser connects directly to your teammates\' browsers — no cloud, no database. A BitTorrent tracker handles the initial handshake; after that, data flows straight between peers.'],
+  ['How does planning poker work without storing data on a server?', 'Quorum uses peer-to-peer WebRTC connections. Your browser connects directly to your teammates\' browsers. BitTorrent trackers are used only for signaling to introduce peers; your votes and story names are not stored on a server.'],
   ['Can I use Quorum for remote sprint planning?', 'Yes. Share the room URL with your team. Everyone picks a Fibonacci card. Cards auto-reveal simultaneously once everyone votes.'],
   ['Does Quorum support story lists?', 'Yes. Paste a story list or load a CSV. Step through stories in order, estimating each one. The session stays alive if someone disconnects — reconnect and state syncs from any peer still in the room.'],
-  ['What makes Quorum different from planningpoker.com?', 'No accounts, no user limits, no data stored on a server. Quorum is open-source and runs entirely in the browser via WebRTC. Your estimation data never leaves your team\'s devices.'],
+  ['What makes Quorum different from planningpoker.com?', 'No accounts, no user limits; votes and story names are not stored on a server. Quorum is open-source and syncs between browsers via WebRTC, with BitTorrent trackers used only for signaling.'],
   ['Does it work on corporate networks?', 'It depends on your firewall. Some corporate networks block WebRTC or BitTorrent tracker traffic. If Quorum can\'t connect, your network is likely restricting peer-to-peer connections.'],
 ];
 
@@ -78,7 +78,7 @@ export function renderAbout(root) {
         <section class="about-section">
           <h2>How it works</h2>
           <div class="how-content">
-            <p>Quorum uses <a href="https://github.com/dmotz/trystero" target="_blank" rel="noopener noreferrer">Trystero</a> for peer-to-peer sync over WebRTC. The only intermediary is BitTorrent tracker signaling used to introduce peers — your votes and story names never touch a server.</p>
+            <p>Quorum uses <a href="https://github.com/dmotz/trystero" target="_blank" rel="noopener noreferrer">Trystero</a> for peer-to-peer sync over WebRTC. The only intermediary is BitTorrent tracker signaling used to introduce peers — your votes and story names are not stored on a server.</p>
             <ol class="steps-list">
               <li>Open the app and create a new room</li>
               <li>Share the URL with your team</li>

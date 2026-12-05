@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-2E8B57?style=for-the-badge" alt="License"/></a>
 </p>
 
-Browser-native planning poker for agile teams. No accounts, no server — share a room URL and estimate together. Peers talk to each other directly over WebRTC; your votes never touch a server.
+Browser-native planning poker for agile teams. No accounts — share a room URL and estimate together. Peers talk to each other directly over WebRTC; BitTorrent trackers are used only for signaling, and your votes and story names are not stored on a server.
 
 **▶ [quorum.univerlab.org](https://quorum.univerlab.org)**
 
@@ -18,7 +18,7 @@ Browser-native planning poker for agile teams. No accounts, no server — share 
 ## Features
 
 - **🃏 Planning poker** — Fibonacci deck (0, 1, 2, 3, 5, 8, 13, 21, ?); the cards auto-reveal the moment everyone has voted, with a short countdown so nothing surprises.
-- **🌐 Peer-to-peer** — no cloud, no account, no relay. A shared room URL is the whole app; the browsers talk to each other directly.
+- **🌐 Peer-to-peer** — no accounts. A shared room URL is the whole app; the browsers talk to each other directly over WebRTC, with BitTorrent trackers used only for signaling.
 - **♻️ Resilient sessions** — drop off and the round stays alive; reconnect and the state syncs back from any peer still in the room.
 - **📋 Story lists** — paste a backlog (one per line, or CSV) and step through the stories in order.
 - **🕵️ Zombie detection** — peers that go quiet are marked offline, so a round never stalls waiting on a ghost.
@@ -27,7 +27,7 @@ Browser-native planning poker for agile teams. No accounts, no server — share 
 
 ## How it works
 
-Quorum uses [Trystero](https://github.com/dmotz/trystero) for peer-to-peer sync over WebRTC. The only intermediary is BitTorrent tracker signaling used to introduce peers — your votes and story names never touch a server.
+Quorum uses [Trystero](https://github.com/dmotz/trystero) for peer-to-peer sync over WebRTC. The only intermediary is BitTorrent tracker signaling used to introduce peers — your votes and story names are not stored on a server.
 
 ## Usage
 
