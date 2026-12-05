@@ -104,6 +104,7 @@ export function renderAbout(root) {
         <section class="about-section about-links">
           <a href="https://github.com/UniverLab/quorum" target="_blank" rel="noopener noreferrer" class="about-link">GitHub</a>
           <a href="https://univerlab.org" target="_blank" rel="noopener noreferrer" class="about-link">UniverLab</a>
+          <a href="/llms.txt" class="about-link">llms.txt</a>
         </section>
       </div>
     </div>
