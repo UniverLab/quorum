@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 let mockRoom;
 
-vi.mock('trystero/torrent', () => ({
+vi.mock('@trystero-p2p/torrent', () => ({
   joinRoom: vi.fn(() => {
     const sends = {};
     const gets  = {};
@@ -13,17 +13,17 @@ vi.mock('trystero/torrent', () => ({
 
     const room = {
       makeAction(name) {
-        const send = vi.fn();
+        const send = vi.fn(() => Promise.resolve());
         sends[name] = send;
         gets[name]  = [];
-        return [send, (handler) => { gets[name].push(handler); }];
+        return { send, onMessage: (handler) => { gets[name].push(handler); } };
       },
       onPeerJoin(cb)  { peerJoinCbs.push(cb); },
       onPeerLeave(cb) { peerLeaveCbs.push(cb); },
       leave: vi.fn(),
-      triggerPeerJoin(peerId)         { peerJoinCbs.forEach(cb => cb(peerId)); },
-      triggerPeerLeave(peerId)        { peerLeaveCbs.forEach(cb => cb(peerId)); },
-      triggerAction(name, data, peer) { (gets[name] || []).forEach(cb => cb(data, peer || 'px')); },
+      triggerPeerJoin(peerId)         { peerJoinCbs.forEach(cb => cb({ peerId })); },
+      triggerPeerLeave(peerId)        { peerLeaveCbs.forEach(cb => cb({ peerId })); },
+      triggerAction(name, data, peer) { (gets[name] || []).forEach(cb => cb(data, { peerId: peer || 'px' })); },
       getSend(name) { return sends[name]; },
     };
 
@@ -321,7 +321,7 @@ describe('protocol — rename', () => {
     mockRoom.triggerPeerJoin('peer-u2');
     expect(mockRoom.getSend('join')).toHaveBeenLastCalledWith(
       { participant: expect.objectContaining({ id: 'u1', name: 'Alicia' }) },
-      'peer-u2',
+      { target: 'peer-u2' },
     );
     const [[{ state: synced }]] = mockRoom.getSend('state-sync').mock.calls;
     expect(synced.participants['u1'].name).toBe('Alicia');
@@ -415,7 +415,7 @@ describe('protocol — state sync', () => {
     mockRoom.triggerPeerJoin('peer-u2');
     expect(mockRoom.getSend('state-sync')).toHaveBeenCalledWith(
       expect.objectContaining({ state: expect.any(Object) }),
-      'peer-u2',
+      { target: 'peer-u2' },
     );
     proto.destroy();
   });
