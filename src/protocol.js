@@ -1,4 +1,4 @@
-import { joinRoom } from 'trystero/torrent';
+import { joinRoom } from '@trystero-p2p/torrent';
 import { createInitialState, getAllVoted, DECK } from './state.js';
 
 const APP_ID         = 'quorum-univerlab-v1';
@@ -36,6 +36,19 @@ const cleanStoryIds = (arr, count) => {
 
 const isCard    = (c) => c == null || DECK.includes(c);
 
+// One [send, receive] pair per message type. A send to a peer that is already
+// gone rejects; the peer's own leave event is what updates the room, so there
+// is nothing else to do with that error.
+function channel(room, name) {
+  const action = room.makeAction(name);
+  const send = (data, peerId) => {
+    const sent = peerId ? action.send(data, { target: peerId }) : action.send(data);
+    sent.catch(() => {});
+  };
+  const receive = (handler) => action.onMessage((data, { peerId }) => handler(data, peerId));
+  return [send, receive];
+}
+
 /**
  * @param {string} roomId
  * @param {string} userId
@@ -56,19 +69,20 @@ export function createProtocol(roomId, userId, userName, onUpdate, onCountdown) 
   // `password` derives an encryption key for the signaling payloads relayed
   // through public trackers: a tracker (or anyone sniffing it) that does not
   // know the room ID cannot read or tamper with the WebRTC handshake.
-  const room = joinRoom({ appId: APP_ID, password: roomId }, roomId);
+  // `identity: 'none'` keeps the library from storing a lasting key in the browser.
+  const room = joinRoom({ appId: APP_ID, password: roomId, identity: 'none' }, roomId);
 
-  const [sendJoin,         getJoin]         = room.makeAction('join');
-  const [sendStateSync,    getStateSync]    = room.makeAction('state-sync');
-  const [sendVote,         getVote]         = room.makeAction('vote');
-  const [sendRename,       getRename]       = room.makeAction('rename');
-  const [sendReveal,       getReveal]       = room.makeAction('reveal');
-  const [sendNextRound,    getNextRound]    = room.makeAction('next-round');
-  const [sendNewStory,     getNewStory]     = room.makeAction('new-story');
-  const [sendStoriesLoad,  getStoriesLoad]  = room.makeAction('stories-load');
-  const [sendAutoReveal,   getAutoReveal]   = room.makeAction('auto-reveal');
-  const [sendLeave,        getLeave]        = room.makeAction('leave');
-  const [sendHeartbeat,    getHeartbeat]    = room.makeAction('heartbeat');
+  const [sendJoin,         getJoin]         = channel(room, 'join');
+  const [sendStateSync,    getStateSync]    = channel(room, 'state-sync');
+  const [sendVote,         getVote]         = channel(room, 'vote');
+  const [sendRename,       getRename]       = channel(room, 'rename');
+  const [sendReveal,       getReveal]       = channel(room, 'reveal');
+  const [sendNextRound,    getNextRound]    = channel(room, 'next-round');
+  const [sendNewStory,     getNewStory]     = channel(room, 'new-story');
+  const [sendStoriesLoad,  getStoriesLoad]  = channel(room, 'stories-load');
+  const [sendAutoReveal,   getAutoReveal]   = channel(room, 'auto-reveal');
+  const [sendLeave,        getLeave]        = channel(room, 'leave');
+  const [sendHeartbeat,    getHeartbeat]    = channel(room, 'heartbeat');
 
   // Maps Trystero peer ID → app-level userId
   const peerMap = new Map();
@@ -121,7 +135,7 @@ export function createProtocol(roomId, userId, userName, onUpdate, onCountdown) 
 
   // ── Trystero peer lifecycle ───────────────────────────────────────────────
 
-  room.onPeerJoin((peerId) => {
+  room.onPeerJoin(({ peerId }) => {
     // Introduce ourselves directly — the new peer needs our peerId→userId
     // mapping to accept our votes/heartbeats (identity checks below).
     sendJoin({ participant: self }, peerId);
@@ -129,7 +143,7 @@ export function createProtocol(roomId, userId, userName, onUpdate, onCountdown) 
     sendStateSync({ state: snapshot() }, peerId);
   });
 
-  room.onPeerLeave((peerId) => {
+  room.onPeerLeave(({ peerId }) => {
     const uid = peerMap.get(peerId);
     if (uid && state.participants[uid]) {
       state.participants[uid] = { ...state.participants[uid], online: false };
