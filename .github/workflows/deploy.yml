@@ -50,7 +50,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       # npm install (not ci) — same platform-specific optional-deps issue as CI (f5dae1a).
